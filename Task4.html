@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Productivity Time Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    text-align: center;
+    padding: 30px;
+}
+.box {
+    background: white;
+    max-width: 400px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.timer {
+    font-size: 32px;
+    margin: 20px 0;
+    color: #2563eb;
+}
+button {
+    padding: 10px 20px;
+    margin: 8px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.start { background: #22c55e; color: white; }
+.stop { background: #ef4444; color: white; }
+.reset { background: #64748b; color: white; }
+.total {
+    margin-top: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Productivity Time Tracker</h2>
+
+    <div class="timer" id="liveTimer">00:00:00</div>
+
+    <button class="start" onclick="startTimer()">Start</button>
+    <button class="stop" onclick="stopTimer()">Stop</button>
+    <button class="reset" onclick="resetTime()">Reset</button>
+
+    <div class="total">
+        <b>Total Time Spent:</b>
+        <div id="totalTime">00:00:00</div>
+    </div>
+</div>
+
+<script>
+let startTime = null;
+let interval = null;
+let totalSeconds = localStorage.getItem("totalSeconds")
+    ? parseInt(localStorage.getItem("totalSeconds"))
+    : 0;
+
+// format seconds → HH:MM:SS
+function formatTime(sec) {
+    let h = Math.floor(sec / 3600);
+    let m = Math.floor((sec % 3600) / 60);
+    let s = sec % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function updateDisplay() {
+    document.getElementById("totalTime").innerText = formatTime(totalSeconds);
+}
+
+function startTimer() {
+    if (interval) return; // already running
+    startTime = Date.now();
+    interval = setInterval(() => {
+        let current = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById("liveTimer").innerText = formatTime(current);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (!interval) return;
+    clearInterval(interval);
+    interval = null;
+
+    let secondsSpent = Math.floor((Date.now() - startTime) / 1000);
+    totalSeconds += secondsSpent;
+    localStorage.setItem("totalSeconds", totalSeconds);
+
+    document.getElementById("liveTimer").innerText = "00:00:00";
+    updateDisplay();
+}
+
+function resetTime() {
+    if (interval) {
+        clearInterval(interval);
+        interval = null;
+    }
+    totalSeconds = 0;
+    localStorage.removeItem("totalSeconds");
+    document.getElementById("liveTimer").innerText = "00:00:00";
+    updateDisplay();
+}
+
+// initial load
+updateDisplay();
+</script>
+
+</body>
+</html>

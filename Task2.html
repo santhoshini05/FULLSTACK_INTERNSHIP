@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Intelligent Chatbot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 30px;
+}
+.chatbox {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+.messages {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+.msg {
+    margin-bottom: 8px;
+}
+.user {
+    font-weight: bold;
+}
+.bot {
+    color: #2563eb;
+}
+input {
+    width: 75%;
+    padding: 10px;
+}
+button {
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chatbox">
+    <h2>Smart Chatbot 🤖</h2>
+    <div class="messages" id="messages"></div>
+
+    <input id="input" placeholder="Type a message..." />
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+const messages = document.getElementById("messages");
+
+function addMessage(sender, text) {
+    const div = document.createElement("div");
+    div.className = "msg";
+    div.innerHTML = `<span class="${sender}">${sender}:</span> ${text}`;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function getBotReply(text) {
+    text = text.toLowerCase();
+
+    if (/(hi|hello|hey)/.test(text))
+        return random([
+            "Hello! How can I help you today?",
+            "Hi there 👋 What would you like to do?",
+            "Hey! Need any help?"
+        ]);
+
+    if (/(help|support)/.test(text))
+        return "I can help you with weather info, productivity tracking, or document editing.";
+
+    if (/(weather|climate|temperature)/.test(text))
+        return "You can check live Tamil Nadu weather in Task-1 🌦";
+
+    if (/(editor|document|write)/.test(text))
+        return "Task-3 is a real-time collaborative document editor.";
+
+    if (/(time|productivity|tracker)/.test(text))
+        return "Task-4 tracks real time spent using start and stop timers ⏱";
+
+    if (/(thank)/.test(text))
+        return random([
+            "You're welcome 😊",
+            "Happy to help!",
+            "Anytime!"
+        ]);
+
+    if (/(bye|exit|quit)/.test(text))
+        return "Goodbye! Have a productive day 👋";
+
+    return random([
+        "I'm not sure I understood that. Can you rephrase?",
+        "Interesting 🤔 Tell me more.",
+        "Could you explain that a bit differently?"
+    ]);
+}
+
+function random(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function send() {
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage("user", text);
+
+    setTimeout(() => {
+        addMessage("bot", getBotReply(text));
+    }, 600); // small delay for realism
+
+    input.value = "";
+}
+
+// welcome message
+addMessage("bot", "Hello! I am your assistant. How can I help you?");
+</script>
+
+</body>
+</html>
